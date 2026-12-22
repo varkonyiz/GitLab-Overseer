@@ -28,6 +28,40 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run test:coverage
-      - run: npm run build
-      # The Pages step must accept the build (config file, CSP marker).
-      - run: GITLAB_URL=https://gitlab.com node scripts/configure-deployment.mjs dist/gitlab-overseer
+      # Project sites live under a path (https://<owner>.github.io/<repository>/): use it as base href.
+      - run: npx ng build --base-href "/${GITHUB_REPOSITORY#*/}/"
+      # Runs on pull requests too: the Pages step must accept the build (config file, CSP marker).
+      # Settings are repository variables (see README, "Deploy to GitHub Pages"); none is secret.
+      - run: node scripts/configure-deployment.mjs dist/gitlab-overseer
+        env:
+          GITLAB_URL: ${{ vars.GITLAB_URL || 'https://gitlab.com' }}
+          OAUTH_CLIENT_ID: ${{ vars.OAUTH_CLIENT_ID }}
+          OAUTH_SCOPES: ${{ vars.OAUTH_SCOPES }}
+          OAUTH_REDIRECT_URI: ${{ vars.OAUTH_REDIRECT_URI }}
+          ALLOW_PERSONAL_ACCESS_TOKEN: ${{ vars.ALLOW_PERSONAL_ACCESS_TOKEN || 'true' }}
+          DEFAULT_LANGUAGE: ${{ vars.DEFAULT_LANGUAGE }}
+          DEFAULT_SOURCES: ${{ vars.DEFAULT_SOURCES }}
+          BRANCH_PATTERN: ${{ vars.BRANCH_PATTERN }}
+          SPRINTS: ${{ vars.SPRINTS }}
+          BIG_MR_FILES: ${{ vars.BIG_MR_FILES }}
+          BIG_MR_WEIGHT: ${{ vars.BIG_MR_WEIGHT }}
+          REVIEWER_ASSIGNMENT: ${{ vars.REVIEWER_ASSIGNMENT || 'false' }}
+      - if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist/gitlab-overseer
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

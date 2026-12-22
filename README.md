@@ -3,7 +3,7 @@
 Angular application built with the [Siemens iX](https://ix.siemens.io) design system. It signs in to a
 GitLab instance with OAuth and shows customisable SDLC metrics computed from GitLab API data: merge
 request phase times, merge requests per sprint and team, and a reviewer ranking board that can also
-assign reviewers. It runs on **GitLab Pages**: no backend and no database. Settings are files
+assign reviewers. It runs on **GitLab Pages** or **GitHub Pages**: no backend and no database. Settings are files
 (deployment configuration, downloadable data source, settings and dataset files) plus the browser's
 own storage. Everything can be exported to CSV.
 
@@ -108,6 +108,17 @@ browser, downloadable as a `*.settings.json` file).
 
 Consider *Pages access control* (*Settings → General → Visibility*) when only project members should
 reach the app. The data is protected by GitLab either way: users only see what their own token can read.
+
+## Deploy to GitHub Pages
+
+`.github/workflows/ci.yml` publishes every push to `main` that passes the checks to
+`https://<owner>.github.io/<repository>/` (here: <https://varkonyiz.github.io/gitlab-overseer/>).
+
+1. *Settings → Pages → Source* must be **GitHub Actions**.
+2. Optional: set the variables of the table above as repository variables (*Settings → Secrets and
+   variables → Actions → Variables*). The defaults are the same, except `GITLAB_URL`: `https://gitlab.com`.
+   For OAuth sign-in, create the application as above with the GitHub Pages URL as redirect URI and set
+   `OAUTH_CLIENT_ID`; until then only personal access token sign-in is offered.
 
 ## Metrics
 

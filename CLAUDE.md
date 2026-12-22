@@ -1,6 +1,6 @@
 # GitLab Overseer – guide for Claude sessions
 
-Angular 22 + Siemens iX SPA hosted on GitLab Pages (no backend, no database). It signs in to GitLab with
+Angular 22 + Siemens iX SPA hosted on GitLab Pages or GitHub Pages (no backend, no database). It signs in to GitLab with
 OAuth PKCE and visualises SDLC metrics from the GitLab REST API (merge request phase times, sprints/teams,
 reviewer ranking, reviewer assignment). Read `README.md` first (configuration,
 deployment, code layout, security).
@@ -46,7 +46,8 @@ npm run build
 - `ix-date-input` emits an empty `valueChange` while it initialises: handle it with
   `shared/date-input.ts` `dateInputValue()`.
 - A new deployment setting needs: `AppConfig` + `parseAppConfig` (validation, tests), the default in
-  `public/config/app-config.json`, a variable in `scripts/configure-deployment.mjs`, and the README tables.
+  `public/config/app-config.json`, a variable in `scripts/configure-deployment.mjs` and in
+  the `env` block of `.github/workflows/ci.yml`, and the README tables.
 
 ## Security checklist
 
